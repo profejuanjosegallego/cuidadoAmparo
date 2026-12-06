@@ -5,11 +5,6 @@
 const cfg = window.APP_CONFIG || {};
 const REMOTE = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
 
-const FRANJAS = [
-  { id: 'm', nombre: 'Mañana', horas: '6:00 – 14:00',  icon: 'sun' },
-  { id: 't', nombre: 'Tarde',  horas: '14:00 – 22:00', icon: 'sunset' },
-  { id: 'n', nombre: 'Noche',  horas: '22:00 – 6:00',  icon: 'moon' },
-];
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const COLORES = ['#d97706', '#059669', '#2563eb', '#db2777', '#7c3aed', '#ea580c', '#0891b2'];
@@ -241,42 +236,70 @@ function askMe(force) {
 const pageHead = (titulo, sub, acciones = '') =>
   `<div class="page-h"><div><h1>${titulo}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div>${acciones ? `<div class="page-act">${acciones}</div>` : ''}</div>`;
 
-// ================== Turnos ==================
+// ================== Turnos (hora a hora, 24/7) ==================
+const HORAS = Array.from({ length: 24 }, (_, h) => h);
+const hh = h => String(h).padStart(2, '0');
+const hLabel = h => `${hh(h % 24)}:00`;
+const turnoKey = (f, h) => `turno:${f}:${hh(h)}`;
+const iconHora = h => (h >= 6 && h < 12) ? 'sun' : (h >= 12 && h < 18) ? 'sunset' : 'moon';
+
+// Agrupa horas seguidas de la misma persona: [{desde, hasta, c}]
+function bloquesDia(f) {
+  const out = [];
+  for (const h of HORAS) {
+    const c = (get(turnoKey(f, h)) || {}).c || '';
+    const last = out[out.length - 1];
+    if (last && last.c === c) last.hasta = h + 1; else out.push({ desde: h, hasta: h + 1, c });
+  }
+  return out;
+}
+
 function renderTurnos() {
-  const ws = state.weekStart, we = addDays(ws, 6), hoy = ymd(new Date());
+  const ws = state.weekStart, we = addDays(ws, 6), hoy = ymd(new Date()), hAhora = new Date().getHours();
   const esActual = ymd(ws) === ymd(semanaDefecto());
   const cs = cuidadores();
   const cmap = Object.fromEntries(cs.map(c => [c.id, c]));
-  const counts = {}; let vacios = 0, days = '';
-
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(ws, i), f = ymd(d);
-    let slots = '';
-    for (const fr of FRANJAS) {
-      const t = get(`turno:${f}:${fr.id}`);
-      const c = t && cmap[t.c];
-      if (c) counts[c.id] = (counts[c.id] || 0) + 1; else vacios++;
-      slots += `<button class="slot ${c ? 'lleno' : 'vacio'}" data-act="turno" data-f="${f}" data-fr="${fr.id}" ${c ? `style="--c:${c.color}"` : ''} aria-label="${fr.nombre} ${DIAS[i]}">
-        <span class="who">${c ? `${avatar(c)}<span class="nm">${esc(c.nombre)}</span>` : `${ic('plus')}<span class="nm">Asignar</span>`}</span></button>`;
-    }
-    days += `<div class="row ${f === hoy ? 'hoy' : ''}">
-      <div class="day-c"><span class="dn">${DIAS[i]}</span><span class="dd">${fechaCorta(d)}</span>${f === hoy ? '<span class="badge">Hoy</span>' : ''}</div>${slots}</div>`;
+  const counts = {}; let vacias = 0;
+  const fechas = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+  if (state.diaSel == null || state.diaSel > 6) {
+    const iHoy = fechas.findIndex(d => ymd(d) === hoy);
+    state.diaSel = iHoy >= 0 ? iHoy : 0;
   }
-  const thead = `<div class="row head"><div class="day-c">Día</div>${FRANJAS.map(fr =>
-    `<div class="th">${ic(fr.icon)}<span><b>${fr.nombre}</b><small>${fr.horas}</small></span></div>`).join('')}</div>`;
+
+  // cabecera de días (en celular funciona como selector)
+  let head = `<div class="hc corner"></div>`;
+  fechas.forEach((d, i) => {
+    const f = ymd(d);
+    head += `<button class="hc dayh d${i} ${f === hoy ? 'hoy' : ''} ${state.diaSel === i ? 'sel' : ''}" data-act="dia" data-i="${i}">
+      <span class="dn">${DIAS[i].slice(0, 3)}</span><span class="dd">${d.getDate()}</span></button>`;
+  });
+
+  let body = '';
+  for (const h of HORAS) {
+    body += `<div class="hl ${h % 6 === 0 ? 'blk' : ''}">${ic(iconHora(h))}<span>${hLabel(h)}</span></div>`;
+    fechas.forEach((d, i) => {
+      const f = ymd(d);
+      const c = cmap[(get(turnoKey(f, h)) || {}).c];
+      if (c) counts[c.id] = (counts[c.id] || 0) + 1; else vacias++;
+      const ahora = f === hoy && h === hAhora;
+      body += `<button class="cell d${i} ${c ? 'lleno' : 'vacio'} ${ahora ? 'ahora' : ''} ${h % 6 === 0 ? 'blk' : ''}" data-act="turno" data-f="${f}" data-h="${h}"
+        ${c ? `style="--c:${c.color}"` : ''} aria-label="${DIAS[i]} ${hLabel(h)}">
+        ${c ? `${avatar(c)}<span class="nm">${esc(c.nombre)}</span>` : `<span class="add">${ic('plus')}</span>`}</button>`;
+    });
+  }
 
   return `
-  ${pageHead('Turnos de cuidado', `${fechaCorta(ws)} – ${fechaCorta(we)} ${we.getFullYear()}`,
+  ${pageHead('Turnos de cuidado', `${fechaCorta(ws)} – ${fechaCorta(we)} ${we.getFullYear()} · hora a hora`,
     `<div class="week-nav">
       <button class="icon-btn" data-act="prev" aria-label="Semana anterior">${ic('left')}</button>
       <button class="btn ghost sm" data-act="today" ${esActual ? 'disabled' : ''}>Semana actual</button>
       <button class="icon-btn" data-act="next" aria-label="Semana siguiente">${ic('right')}</button>
     </div>`)}
   <div class="summary card">
-    <div class="sum-list">${cs.map(c => `<span class="sum">${avatar(c)}<span>${esc(c.nombre)}</span><b>${counts[c.id] || 0}</b></span>`).join('')}</div>
-    ${vacios ? `<span class="pill warn">${ic('alert')}${vacios} turnos sin asignar</span>` : `<span class="pill ok">${ic('checkCircle')}Semana completa</span>`}
+    <div class="sum-list">${cs.map(c => `<span class="sum">${avatar(c)}<span>${esc(c.nombre)}</span><b>${counts[c.id] || 0} h</b></span>`).join('')}</div>
+    ${vacias ? `<span class="pill warn">${ic('alert')}${vacias} horas sin cubrir</span>` : `<span class="pill ok">${ic('checkCircle')}Semana cubierta</span>`}
   </div>
-  <div class="week card">${thead}${days}</div>
+  <div class="card hgrid" data-sel="${state.diaSel}">${head}${body}</div>
   <div class="actions">
     <button class="btn primary" data-act="shareSemana">${ic('share')}Compartir semana</button>
     <button class="btn" data-act="copyweek">${ic('copy')}Copiar semana anterior</button>
@@ -284,15 +307,33 @@ function renderTurnos() {
   </div>`;
 }
 
-function pickTurno(f, frId) {
+function pickTurno(f, h) {
+  h = +h;
   const d = new Date(f + 'T00:00');
-  const fr = FRANJAS.find(x => x.id === frId);
-  const actual = (get(`turno:${f}:${frId}`) || {}).c;
-  openModal(`${fr.nombre} · ${DIAS[(d.getDay() + 6) % 7]} ${fechaCorta(d)}`,
-    `<div class="pick">
-      ${cuidadores().map(c => `<button data-act="pick" data-f="${f}" data-fr="${frId}" data-c="${c.id}" class="${actual === c.id ? 'on' : ''}">${avatar(c)}<span>${esc(c.nombre)}</span>${actual === c.id ? ic('check', 'ok') : ''}</button>`).join('')}
-      <button data-act="pick" data-f="${f}" data-fr="${frId}" data-c="" class="clear">${ic('x')}<span>Dejar sin asignar</span></button>
-    </div>`, `Horario ${fr.horas}. Selecciona quién cubre el turno.`);
+  const actual = (get(turnoKey(f, h)) || {}).c;
+  // fin sugerido: hasta donde siga la misma persona (o vacío) desde esta hora
+  let fin = h + 1;
+  while (fin < 24 && ((get(turnoKey(f, fin)) || {}).c || '') === (actual || '')) fin++;
+  if (!actual) fin = h + 1;
+  const opts = [];
+  for (let e = h + 1; e <= 24; e++) opts.push(`<option value="${e}" ${e === fin ? 'selected' : ''}>${e === 24 ? '24:00 (medianoche)' : hLabel(e)} · ${e - h} h</option>`);
+  openModal(`${DIAS[(d.getDay() + 6) % 7]} ${fechaCorta(d)}`,
+    `<div class="range">
+      <label><span>Desde</span><b>${hLabel(h)}</b></label>
+      <label><span>Hasta</span><select id="hasta">${opts.join('')}</select></label>
+    </div>
+    <div class="pick">
+      ${cuidadores().map(c => `<button data-act="pick" data-f="${f}" data-h="${h}" data-c="${c.id}" class="${actual === c.id ? 'on' : ''}">${avatar(c)}<span>${esc(c.nombre)}</span>${actual === c.id ? ic('check', 'ok') : ''}</button>`).join('')}
+      <button data-act="pick" data-f="${f}" data-h="${h}" data-c="" class="clear">${ic('x')}<span>Dejar sin asignar</span></button>
+    </div>`, 'Elige hasta qué hora y luego quién cubre ese tiempo.');
+}
+
+function asignarRango(f, h, c) {
+  const hasta = +(($('#hasta') || {}).value || h + 1);
+  for (let x = +h; x < hasta; x++) save(turnoKey(f, x), c ? { c } : null, { silent: true });
+  render();
+  const n = hasta - h;
+  toast(c ? `Asignadas ${n} h` : `${n} h sin asignar`);
 }
 
 function textoSemana() {
@@ -302,24 +343,21 @@ function textoSemana() {
   for (let i = 0; i < 7; i++) {
     const d = addDays(ws, i), f = ymd(d);
     t += `\n*${DIAS[i]} ${d.getDate()}*\n`;
-    for (const fr of FRANJAS) {
-      const c = cmap[(get(`turno:${f}:${fr.id}`) || {}).c];
-      t += `${fr.nombre}: ${c || 'SIN ASIGNAR'}\n`;
-    }
+    for (const b of bloquesDia(f)) t += `${hLabel(b.desde)}–${hLabel(b.hasta)}: ${cmap[b.c] || 'SIN ASIGNAR'}\n`;
   }
   return t + `\n${location.href.split(/[?#]/)[0]}`;
 }
 
 function copiarSemanaAnterior() {
-  if (!confirm('¿Copiar los turnos de la semana anterior en los espacios vacíos de esta semana?')) return;
+  if (!confirm('¿Copiar los turnos de la semana anterior en las horas vacías de esta semana?')) return;
   let n = 0;
-  for (let i = 0; i < 7; i++) for (const fr of FRANJAS) {
-    const src = get(`turno:${ymd(addDays(state.weekStart, i - 7))}:${fr.id}`);
-    const dst = `turno:${ymd(addDays(state.weekStart, i))}:${fr.id}`;
+  for (let i = 0; i < 7; i++) for (const h of HORAS) {
+    const src = get(turnoKey(ymd(addDays(state.weekStart, i - 7)), h));
+    const dst = turnoKey(ymd(addDays(state.weekStart, i)), h);
     if (src && !get(dst)) { save(dst, src, { silent: true }); n++; }
   }
   render();
-  toast(n ? `Se copiaron ${n} turnos` : 'No había turnos para copiar');
+  toast(n ? `Se copiaron ${n} horas` : 'No había turnos para copiar');
 }
 
 // ----- cuidadores -----
@@ -477,11 +515,12 @@ document.addEventListener('click', e => {
   const ds = b.dataset;
   switch (ds.act) {
     case 'tab': state.tab = ds.tab; ls.set('tab', ds.tab); state.editFicha = false; render(); scrollTo(0, 0); break;
-    case 'prev': state.weekStart = addDays(state.weekStart, -7); render(); break;
-    case 'next': state.weekStart = addDays(state.weekStart, 7); render(); break;
-    case 'today': state.weekStart = semanaDefecto(); render(); break;
-    case 'turno': pickTurno(ds.f, ds.fr); break;
-    case 'pick': closeModal(); save(`turno:${ds.f}:${ds.fr}`, ds.c ? { c: ds.c } : null); break;
+    case 'prev': state.weekStart = addDays(state.weekStart, -7); state.diaSel = null; render(); break;
+    case 'next': state.weekStart = addDays(state.weekStart, 7); state.diaSel = null; render(); break;
+    case 'today': state.weekStart = semanaDefecto(); state.diaSel = null; render(); break;
+    case 'turno': pickTurno(ds.f, ds.h); break;
+    case 'dia': state.diaSel = +ds.i; render(); break;
+    case 'pick': asignarRango(ds.f, ds.h, ds.c); closeModal(); break;
     case 'copyweek': copiarSemanaAnterior(); break;
     case 'shareSemana': compartir(textoSemana()); break;
     case 'editCuid': editCuid(); break;
