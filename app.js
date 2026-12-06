@@ -6,36 +6,71 @@ const cfg = window.APP_CONFIG || {};
 const REMOTE = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
 
 const FRANJAS = [
-  { id: 'm', nombre: 'Mañana', horas: '6 am – 2 pm',  icon: '🌅' },
-  { id: 't', nombre: 'Tarde',  horas: '2 pm – 10 pm', icon: '🌇' },
-  { id: 'n', nombre: 'Noche',  horas: '10 pm – 6 am', icon: '🌙' },
+  { id: 'm', nombre: 'Mañana', horas: '6:00 – 14:00',  icon: 'sun' },
+  { id: 't', nombre: 'Tarde',  horas: '14:00 – 22:00', icon: 'sunset' },
+  { id: 'n', nombre: 'Noche',  horas: '22:00 – 6:00',  icon: 'moon' },
 ];
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const COLORES = ['#ffd166', '#7bdcb5', '#8ecae6', '#f4a3c4', '#c3b1f7', '#ffb47a', '#b5d99c'];
+const COLORES = ['#d97706', '#059669', '#2563eb', '#db2777', '#7c3aed', '#ea580c', '#0891b2'];
 const DEFAULT_CUIDADORES = ['Alba', 'Jairo', 'Raúl', 'Gloria', 'Juan José']
   .map((n, i) => ({ id: 'c' + (i + 1), nombre: n, tel: '', color: COLORES[i] }));
 
 const FICHA = [
   ['nombre', 'Nombre completo', 'text'],
-  ['documento', 'Documento (CC)', 'text'],
+  ['documento', 'Documento de identidad', 'text'],
   ['nacimiento', 'Fecha de nacimiento / edad', 'text'],
-  ['eps', 'EPS / seguro', 'text'],
+  ['eps', 'EPS / aseguradora', 'text'],
   ['hospital', 'Hospital / habitación actual', 'text'],
-  ['direccion', 'Dirección de la casa', 'text'],
+  ['direccion', 'Dirección de residencia', 'text'],
   ['contacto', 'Contacto principal', 'text'],
   ['telefono', 'Teléfono del contacto', 'tel'],
-  ['alerta', '⚠️ Alertas importantes (se muestran en rojo)', 'textarea'],
-  ['diagnosticos', 'Enfermedades y antecedentes (una por línea)', 'textarea'],
+  ['alerta', 'Alertas importantes', 'textarea'],
+  ['diagnosticos', 'Diagnósticos y antecedentes (uno por línea)', 'textarea'],
   ['alergias', 'Alergias', 'textarea'],
-  ['notas', 'Otras notas', 'textarea'],
+  ['notas', 'Otras observaciones', 'textarea'],
 ];
+
+// ================== Iconos (SVG de línea) ==================
+const ICONOS = {
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+  pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  notes: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  sunset: '<path d="M12 10V2M5.22 11.22 4 10M2 18h2M20 18h2M19 10l-1.22 1.22M22 22H2M16 18a4 4 0 0 0-8 0M16 6l-4 4-4-4"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  map: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  id: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h4"/>',
+  building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  cake: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[n] || ''}</svg>`;
 
 // ================== Utilidades ==================
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nl = s => esc(s).replace(/\n/g, '<br>');
 const telHref = t => 'tel:' + String(t || '').replace(/[^\d+]/g, '');
+const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 const ls = {
   get: k => localStorage.getItem('amparo:' + k),
   set: (k, v) => v == null ? localStorage.removeItem('amparo:' + k) : localStorage.setItem('amparo:' + k, v),
@@ -48,7 +83,7 @@ function fmtFecha(iso) {
   const d = new Date(iso);
   if (isNaN(d)) return '';
   const h = d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
-  return `${DIAS[(d.getDay() + 6) % 7]} ${fechaCorta(d)} · ${h}`;
+  return `${DIAS[(d.getDay() + 6) % 7]} ${fechaCorta(d)}, ${h}`;
 }
 
 // ================== Estado ==================
@@ -61,7 +96,7 @@ const state = {
   notasMax: 30,
   online: REMOTE ? null : true,
 };
-let pending = 0, dirty = false, started = false;
+let pending = 0, dirty = false;
 
 const get = k => state.kv.get(k);
 const byPrefix = p => [...state.kv].filter(([k]) => k.startsWith(p));
@@ -77,7 +112,7 @@ async function rpc(fn, args) {
     method: 'POST', headers, body: JSON.stringify(args),
   });
   const txt = await r.text();
-  if (!r.ok) { const e = new Error(txt); e.pin = /PIN incorrecto/.test(txt); throw e; }
+  if (!r.ok) throw new Error(txt);
   return txt ? JSON.parse(txt) : null;
 }
 
@@ -115,7 +150,7 @@ async function save(key, value, { silent } = {}) {
   if (!silent) render();
   pending++;
   try { await db.set(key, value); state.online = true; }
-  catch (e) { handleErr(e, '❌ No se pudo guardar. Revisa tu internet e inténtalo de nuevo.'); }
+  catch (e) { handleErr(e, 'No se pudo guardar. Revisa la conexión e inténtalo de nuevo.'); }
   finally { pending--; }
 }
 
@@ -125,7 +160,7 @@ async function refresh() {
     await loadAll();
     if (pending) return;
     if (isBusy()) dirty = true; else render();
-  } catch (e) { handleErr(e, 'Sin conexión. Mostrando los últimos datos guardados.'); }
+  } catch (e) { handleErr(e, 'Sin conexión. Se muestran los últimos datos guardados.'); }
 }
 
 function isBusy() {
@@ -135,12 +170,6 @@ function isBusy() {
 
 function handleErr(e, msg) {
   console.error(e);
-  if (e.pin) {
-    ls.set('pin', null);
-    closeModal();
-    renderLogin('PIN incorrecto. Pídelo a la familia.');
-    return;
-  }
   state.online = false;
   toast(msg);
   if (!isBusy()) render();
@@ -153,9 +182,12 @@ function toast(msg) {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { t.hidden = true; }, 3500);
 }
-function openModal(html) {
+function openModal(titulo, html, sub = '') {
   const m = $('#modal');
-  m.innerHTML = `<div class="sheet">${html}</div>`;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-h"><div><h2>${titulo}</h2>${sub ? `<p class="muted">${sub}</p>` : ''}</div>
+      <button class="icon-btn" data-act="closeModal" aria-label="Cerrar">${ic('x')}</button></div>
+    ${html}</div>`;
   m.hidden = false;
 }
 function closeModal() {
@@ -166,48 +198,46 @@ function closeModal() {
 function compartir(texto) {
   window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
 }
+const avatar = c => `<span class="av" style="--c:${c.color}">${esc(iniciales(c.nombre))}</span>`;
+
+const TABS = [['turnos', 'calendar', 'Turnos'], ['ficha', 'clipboard', 'Ficha'], ['meds', 'pill', 'Medicamentos'], ['bitacora', 'notes', 'Novedades']];
 
 function render() {
   dirty = false;
   const vistas = { turnos: renderTurnos, ficha: renderFicha, meds: renderMeds, bitacora: renderBitacora };
-  $('#app').innerHTML = header() + `<main>${(vistas[state.tab] || renderTurnos)()}</main>` + nav();
+  $('#app').innerHTML = header() + `<main>${(vistas[state.tab] || renderTurnos)()}</main>` + navBottom();
 }
 
 function header() {
   const me = meObj();
-  const st = !REMOTE ? ['local', 'Modo prueba: solo en este equipo'] : state.online === null ? ['local', 'Conectando…'] : state.online ? ['ok', 'Sincronizado'] : ['off', 'Sin conexión'];
-  return `<header>
-    <div><h1>💙 Cuidado de Amparo</h1><small class="st ${st[0]}">● ${st[1]}</small></div>
-    <button class="me" data-act="me">${me ? `<i style="background:${me.color}"></i>${esc(me.nombre)}` : '¿Quién eres?'}</button>
+  const st = !REMOTE ? ['local', 'Modo local'] : state.online === null ? ['wait', 'Conectando'] : state.online ? ['ok', 'Sincronizado'] : ['off', 'Sin conexión'];
+  return `<header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <span class="logo">${ic('heart')}</span>
+        <div><b>Cuidado de Amparo</b><small class="st ${st[0]}"><i></i>${st[1]}</small></div>
+      </div>
+      <nav class="tabs-top">${TABS.map(([id, i, t]) =>
+        `<button data-act="tab" data-tab="${id}" class="${state.tab === id ? 'on' : ''}">${ic(i)}${t}</button>`).join('')}</nav>
+      <button class="me" data-act="me">${me ? `${avatar(me)}<span>${esc(me.nombre)}</span>` : `${ic('user')}<span>¿Quién eres?</span>`}</button>
+    </div>
   </header>`;
 }
 
-function nav() {
-  const items = [['turnos', '🗓️', 'Turnos'], ['ficha', '🩺', 'Ficha'], ['meds', '💊', 'Medicinas'], ['bitacora', '📝', 'Novedades']];
-  return `<nav>${items.map(([id, ic, t]) =>
-    `<button data-act="tab" data-tab="${id}" class="${state.tab === id ? 'on' : ''}"><span>${ic}</span>${t}</button>`).join('')}</nav>`;
-}
-
-function renderLogin(err) {
-  $('#app').innerHTML = `<div class="login">
-    <div class="card">
-      <h1>💙 Cuidado de Amparo</h1>
-      <p>Escribe el PIN de la familia</p>
-      <form data-form="pin">
-        <input name="pin" type="password" autocomplete="current-password" required autofocus>
-        ${err ? `<p class="err">${esc(err)}</p>` : ''}
-        <button class="btn">Entrar</button>
-      </form>
-    </div></div>`;
+function navBottom() {
+  return `<nav class="tabs-bottom">${TABS.map(([id, i, t]) =>
+    `<button data-act="tab" data-tab="${id}" class="${state.tab === id ? 'on' : ''}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>`;
 }
 
 function askMe(force) {
   if (!force && meObj()) return;
-  openModal(`<h2>¿Quién eres?</h2>
-    <p class="muted">Así sabemos quién escribe las novedades. Solo se pregunta una vez en este celular.</p>
-    <div class="pick">${cuidadores().map(c =>
-      `<button data-act="pickMe" data-c="${c.id}" style="--c:${c.color}">${esc(c.nombre)}</button>`).join('')}</div>`);
+  openModal('¿Quién eres?', `<div class="pick">${cuidadores().map(c =>
+    `<button data-act="pickMe" data-c="${c.id}">${avatar(c)}<span>${esc(c.nombre)}</span>${ls.get('me') === c.id ? ic('check', 'ok') : ''}</button>`).join('')}</div>`,
+    'Así se registra quién escribe cada novedad. Solo se pregunta una vez en este dispositivo.');
 }
+
+const pageHead = (titulo, sub, acciones = '') =>
+  `<div class="page-h"><div><h1>${titulo}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div>${acciones ? `<div class="page-act">${acciones}</div>` : ''}</div>`;
 
 // ================== Turnos ==================
 function renderTurnos() {
@@ -224,30 +254,31 @@ function renderTurnos() {
       const t = get(`turno:${f}:${fr.id}`);
       const c = t && cmap[t.c];
       if (c) counts[c.id] = (counts[c.id] || 0) + 1; else vacios++;
-      slots += `<button class="slot ${c ? '' : 'vacio'}" data-act="turno" data-f="${f}" data-fr="${fr.id}" ${c ? `style="--c:${c.color}"` : ''}>
-        <span class="fr">${fr.icon} ${fr.nombre}</span><span class="who">${c ? esc(c.nombre) : 'Sin asignar'}</span></button>`;
+      slots += `<button class="slot ${c ? 'lleno' : 'vacio'}" data-act="turno" data-f="${f}" data-fr="${fr.id}" ${c ? `style="--c:${c.color}"` : ''}>
+        <span class="fr">${ic(fr.icon)}${fr.nombre}</span>
+        <span class="who">${c ? `${avatar(c)}<span>${esc(c.nombre)}</span>` : `${ic('plus')}<span>Asignar</span>`}</span></button>`;
     }
-    days += `<div class="day ${f === hoy ? 'hoy' : ''}">
-      <div class="dh"><b>${DIAS[i]}</b><span>${fechaCorta(d)}</span>${f === hoy ? '<em>Hoy</em>' : ''}</div>${slots}</div>`;
+    days += `<section class="day ${f === hoy ? 'hoy' : ''}">
+      <header><span class="dn">${DIAS[i]}</span><span class="dd">${fechaCorta(d)}</span>${f === hoy ? '<span class="badge">Hoy</span>' : ''}</header>${slots}</section>`;
   }
 
   return `
-  <section class="toolbar">
-    <button class="ic" data-act="prev" aria-label="Semana anterior">‹</button>
-    <div class="rango"><b>${fechaCorta(ws)} – ${fechaCorta(we)} ${we.getFullYear()}</b>
-      ${esActual ? '<span class="muted">Esta semana</span>' : '<button class="link" data-act="today">Volver a esta semana</button>'}</div>
-    <button class="ic" data-act="next" aria-label="Semana siguiente">›</button>
-  </section>
-  <div class="resumen">
-    ${cs.map(c => `<span class="chip" style="--c:${c.color}">${esc(c.nombre)} <b>${counts[c.id] || 0}</b></span>`).join('')}
-    ${vacios ? `<span class="chip warn">⚠️ ${vacios} sin asignar</span>` : '<span class="chip okc">✅ Semana completa</span>'}
+  ${pageHead('Turnos de cuidado', `${fechaCorta(ws)} – ${fechaCorta(we)} ${we.getFullYear()}`,
+    `<div class="week-nav">
+      <button class="icon-btn" data-act="prev" aria-label="Semana anterior">${ic('left')}</button>
+      <button class="btn ghost sm" data-act="today" ${esActual ? 'disabled' : ''}>Esta semana</button>
+      <button class="icon-btn" data-act="next" aria-label="Semana siguiente">${ic('right')}</button>
+    </div>`)}
+  <div class="summary card">
+    <div class="sum-list">${cs.map(c => `<span class="sum">${avatar(c)}<span>${esc(c.nombre)}</span><b>${counts[c.id] || 0}</b></span>`).join('')}</div>
+    ${vacios ? `<span class="pill warn">${ic('alert')}${vacios} turnos sin asignar</span>` : `<span class="pill ok">${ic('checkCircle')}Semana completa</span>`}
   </div>
   <div class="week">${days}</div>
-  <p class="horas muted">${FRANJAS.map(f => `${f.icon} ${f.nombre}: ${f.horas}`).join(' · ')}</p>
-  <div class="acciones">
-    <button class="btn" data-act="shareSemana">📲 Enviar semana por WhatsApp</button>
-    <button class="btn sec" data-act="copyweek">📋 Copiar semana anterior</button>
-    <button class="btn sec" data-act="editCuid">👥 Editar cuidadores</button>
+  <p class="legend muted">${FRANJAS.map(f => `<span>${ic(f.icon)}${f.nombre} ${f.horas}</span>`).join('')}</p>
+  <div class="actions">
+    <button class="btn primary" data-act="shareSemana">${ic('share')}Compartir semana</button>
+    <button class="btn" data-act="copyweek">${ic('copy')}Copiar semana anterior</button>
+    <button class="btn" data-act="editCuid">${ic('users')}Cuidadores</button>
   </div>`;
 }
 
@@ -255,27 +286,26 @@ function pickTurno(f, frId) {
   const d = new Date(f + 'T00:00');
   const fr = FRANJAS.find(x => x.id === frId);
   const actual = (get(`turno:${f}:${frId}`) || {}).c;
-  openModal(`<h2>${fr.icon} ${fr.nombre} · ${DIAS[(d.getDay() + 6) % 7]} ${fechaCorta(d)}</h2>
-    <p class="muted">${fr.horas} — ¿Quién cuida?</p>
-    <div class="pick">
-      ${cuidadores().map(c => `<button data-act="pick" data-f="${f}" data-fr="${frId}" data-c="${c.id}" class="${actual === c.id ? 'on' : ''}" style="--c:${c.color}">${esc(c.nombre)}${actual === c.id ? ' ✓' : ''}</button>`).join('')}
-      <button data-act="pick" data-f="${f}" data-fr="${frId}" data-c="" class="vaciar">Dejar sin asignar</button>
-    </div>`);
+  openModal(`${fr.nombre} · ${DIAS[(d.getDay() + 6) % 7]} ${fechaCorta(d)}`,
+    `<div class="pick">
+      ${cuidadores().map(c => `<button data-act="pick" data-f="${f}" data-fr="${frId}" data-c="${c.id}" class="${actual === c.id ? 'on' : ''}">${avatar(c)}<span>${esc(c.nombre)}</span>${actual === c.id ? ic('check', 'ok') : ''}</button>`).join('')}
+      <button data-act="pick" data-f="${f}" data-fr="${frId}" data-c="" class="clear">${ic('x')}<span>Dejar sin asignar</span></button>
+    </div>`, `Horario ${fr.horas}. Selecciona quién cubre el turno.`);
 }
 
 function textoSemana() {
   const ws = state.weekStart, we = addDays(ws, 6);
   const cmap = Object.fromEntries(cuidadores().map(c => [c.id, c.nombre]));
-  let t = `🗓️ *Turnos de cuidado – Amparo*\n${fechaCorta(ws)} al ${fechaCorta(we)}\n`;
+  let t = `*Turnos de cuidado – Amparo*\n${fechaCorta(ws)} al ${fechaCorta(we)}\n`;
   for (let i = 0; i < 7; i++) {
     const d = addDays(ws, i), f = ymd(d);
     t += `\n*${DIAS[i]} ${d.getDate()}*\n`;
     for (const fr of FRANJAS) {
       const c = cmap[(get(`turno:${f}:${fr.id}`) || {}).c];
-      t += `${fr.icon} ${fr.nombre}: ${c || '⚠️ SIN ASIGNAR'}\n`;
+      t += `${fr.nombre}: ${c || 'SIN ASIGNAR'}\n`;
     }
   }
-  return t + `\n${location.href.split('#')[0]}`;
+  return t + `\n${location.href.split(/[?#]/)[0]}`;
 }
 
 function copiarSemanaAnterior() {
@@ -287,7 +317,7 @@ function copiarSemanaAnterior() {
     if (src && !get(dst)) { save(dst, src, { silent: true }); n++; }
   }
   render();
-  toast(n ? `✅ Se copiaron ${n} turnos` : 'No había turnos para copiar');
+  toast(n ? `Se copiaron ${n} turnos` : 'No había turnos para copiar');
 }
 
 // ----- cuidadores -----
@@ -295,122 +325,145 @@ const cuidRow = c => `<div class="crow" data-id="${esc(c.id)}">
   <input type="color" name="color" value="${esc(c.color)}" aria-label="Color">
   <input name="nombre" value="${esc(c.nombre)}" placeholder="Nombre" required>
   <input name="tel" type="tel" value="${esc(c.tel)}" placeholder="Teléfono">
-  <button type="button" class="ic del" data-act="delCuid" aria-label="Quitar">✕</button></div>`;
+  <button type="button" class="icon-btn" data-act="delCuid" aria-label="Quitar">${ic('trash')}</button></div>`;
 
 function editCuid() {
-  openModal(`<h2>👥 Cuidadores</h2>
-    <form data-form="cuid">
+  openModal('Cuidadores', `<form data-form="cuid">
       <div id="cuidList">${cuidadores().map(cuidRow).join('')}</div>
-      <button type="button" class="btn sec full" data-act="addCuid">+ Agregar cuidador</button>
-      <div class="row-end"><button type="button" class="btn sec" data-act="closeModal">Cancelar</button><button class="btn">Guardar</button></div>
-    </form>`);
+      <button type="button" class="btn full" data-act="addCuid">${ic('plus')}Agregar cuidador</button>
+      <div class="form-end"><button type="button" class="btn" data-act="closeModal">Cancelar</button><button class="btn primary">Guardar</button></div>
+    </form>`, 'Nombre, teléfono y color de cada persona.');
 }
 
 // ================== Ficha ==================
-const fila = (l, v) => v ? `<dt>${l}</dt><dd>${esc(v)}</dd>` : '';
+const dato = (i, l, v) => v ? `<div class="dato">${ic(i)}<div><span>${l}</span><b>${v}</b></div></div>` : '';
 
 function renderFicha() {
   const p = get('paciente') || {};
   if (state.editFicha) {
-    return `<form class="card" data-form="ficha"><h2>✏️ Editar ficha</h2>
-      ${FICHA.map(([k, l, t]) => `<label>${l}${t === 'textarea'
+    return `${pageHead('Editar ficha', 'Los cambios se ven de inmediato en todos los dispositivos.')}
+      <form class="card form" data-form="ficha">
+      ${FICHA.map(([k, l, t]) => `<label class="${t === 'textarea' ? 'wide' : ''}"><span>${l}</span>${t === 'textarea'
         ? `<textarea name="${k}" rows="${k === 'diagnosticos' ? 7 : 3}">${esc(p[k])}</textarea>`
         : `<input name="${k}" type="${t}" value="${esc(p[k])}">`}</label>`).join('')}
-      <div class="row-end"><button type="button" class="btn sec" data-act="cancelFicha">Cancelar</button><button class="btn">Guardar</button></div>
+      <div class="form-end wide"><button type="button" class="btn" data-act="cancelFicha">Cancelar</button><button class="btn primary">Guardar cambios</button></div>
     </form>`;
   }
   if (!p.nombre) {
-    return `<div class="card center"><p>Aún no hay datos de la paciente.</p><button class="btn" data-act="editFicha">Completar ficha</button></div>`;
+    return `<div class="card empty">${ic('clipboard')}<p>Aún no hay datos de la paciente.</p><button class="btn primary" data-act="editFicha">Completar ficha</button></div>`;
   }
   const diag = (p.diagnosticos || '').split('\n').map(s => s.trim()).filter(Boolean);
   return `
-    ${p.alerta ? `<div class="alerta">⚠️ ${nl(p.alerta)}</div>` : ''}
-    <div class="card">
-      <h2 class="nombre">${esc(p.nombre)}</h2>
-      <dl>
-        ${fila('Documento', p.documento)}${fila('Nacimiento / edad', p.nacimiento)}${fila('EPS', p.eps)}
-        ${fila('Hospital / habitación', p.hospital)}${fila('Dirección', p.direccion)}
-        ${p.contacto || p.telefono ? `<dt>Contacto</dt><dd>${esc(p.contacto)} ${p.telefono ? `<a href="${telHref(p.telefono)}">📞 ${esc(p.telefono)}</a>` : ''}</dd>` : ''}
-      </dl>
+    ${pageHead('Ficha de la paciente', '', `<button class="btn" data-act="shareFicha">${ic('share')}Compartir</button><button class="btn primary" data-act="editFicha">${ic('edit')}Editar</button>`)}
+    ${p.alerta ? `<div class="alert">${ic('alert')}<div><b>Importante</b><p>${nl(p.alerta)}</p></div></div>` : ''}
+    <div class="grid2">
+      <div class="card">
+        <div class="patient">
+          <span class="av lg" style="--c:#0f766e">${esc(iniciales(p.nombre))}</span>
+          <div><h2>${esc(p.nombre)}</h2>${p.hospital ? `<span class="pill info">${ic('building')}${esc(p.hospital)}</span>` : ''}</div>
+        </div>
+        <div class="datos">
+          ${dato('id', 'Documento', esc(p.documento))}
+          ${dato('cake', 'Nacimiento / edad', esc(p.nacimiento))}
+          ${dato('shield', 'EPS', esc(p.eps))}
+          ${dato('map', 'Dirección', esc(p.direccion))}
+          ${p.contacto || p.telefono ? dato('phone', 'Contacto principal', `${esc(p.contacto)}${p.telefono ? ` · <a href="${telHref(p.telefono)}">${esc(p.telefono)}</a>` : ''}`) : ''}
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-t">${ic('activity')}Diagnósticos y antecedentes</h3>
+        ${diag.length ? `<ul class="list">${diag.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p class="muted">Sin registrar.</p>'}
+        ${p.alergias ? `<h3 class="card-t sep">${ic('alert')}Alergias</h3><p>${nl(p.alergias)}</p>` : ''}
+        ${p.notas ? `<h3 class="card-t sep">${ic('notes')}Observaciones</h3><p>${nl(p.notas)}</p>` : ''}
+      </div>
     </div>
-    ${diag.length ? `<div class="card"><h3>Enfermedades y antecedentes</h3><ul class="diag">${diag.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
-    ${p.alergias ? `<div class="card"><h3>Alergias</h3><p>${nl(p.alergias)}</p></div>` : ''}
-    ${p.notas ? `<div class="card"><h3>Notas</h3><p>${nl(p.notas)}</p></div>` : ''}
-    <div class="card"><h3>Cuidadores</h3><ul class="tels">${cuidadores().map(c =>
-      `<li><i style="background:${c.color}"></i><span>${esc(c.nombre)}</span>${c.tel ? `<a href="${telHref(c.tel)}">📞 ${esc(c.tel)}</a>` : ''}</li>`).join('')}</ul></div>
-    <div class="acciones">
-      <button class="btn" data-act="editFicha">✏️ Editar ficha</button>
-      <button class="btn sec" data-act="shareFicha">📲 Compartir ficha y medicinas</button>
+    <div class="card">
+      <h3 class="card-t">${ic('users')}Cuidadores</h3>
+      <ul class="people">${cuidadores().map(c =>
+        `<li>${avatar(c)}<span>${esc(c.nombre)}</span>${c.tel ? `<a class="btn sm" href="${telHref(c.tel)}">${ic('phone')}${esc(c.tel)}</a>` : '<span class="muted sm">Sin teléfono</span>'}</li>`).join('')}</ul>
     </div>`;
 }
 
 function textoFicha() {
   const p = get('paciente') || {};
-  let t = `🩺 *${p.nombre || 'Paciente'}*\n`;
+  let t = `*${p.nombre || 'Paciente'}*\n`;
   for (const [k, l] of [['documento', 'Documento'], ['eps', 'EPS'], ['hospital', 'Hospital'], ['direccion', 'Dirección']])
     if (p[k]) t += `${l}: ${p[k]}\n`;
   if (p.contacto || p.telefono) t += `Contacto: ${p.contacto || ''} ${p.telefono || ''}\n`;
-  if (p.alerta) t += `\n⚠️ *IMPORTANTE:* ${p.alerta}\n`;
-  if (p.diagnosticos) t += `\n*Enfermedades y antecedentes:*\n${p.diagnosticos.split('\n').filter(s => s.trim()).map(s => '• ' + s.trim()).join('\n')}\n`;
+  if (p.alerta) t += `\n*IMPORTANTE:* ${p.alerta}\n`;
+  if (p.diagnosticos) t += `\n*Diagnósticos y antecedentes:*\n${p.diagnosticos.split('\n').filter(s => s.trim()).map(s => '• ' + s.trim()).join('\n')}\n`;
   if (p.alergias) t += `\n*Alergias:* ${p.alergias}\n`;
   const ms = meds().filter(m => !m.suspendido);
-  if (ms.length) t += `\n💊 *Medicamentos:*\n` + ms.map(m => `• ${m.nombre}${m.dosis ? ' – ' + m.dosis : ''}${m.horario ? ' (' + m.horario + ')' : ''}`).join('\n');
+  if (ms.length) t += `\n*Medicamentos:*\n` + ms.map(m => `• ${m.nombre}${m.dosis ? ' – ' + m.dosis : ''}${m.horario ? ' (' + m.horario + ')' : ''}`).join('\n');
   return t;
 }
 
-// ================== Medicinas ==================
+// ================== Medicamentos ==================
 const meds = () => byPrefix('med:').map(([k, v]) => ({ ...v, key: k }))
   .sort((a, b) => (!!a.suspendido - !!b.suspendido) || String(a.nombre).localeCompare(String(b.nombre)));
 
 function renderMeds() {
   const ms = meds();
+  const activos = ms.filter(m => !m.suspendido).length;
   return `
-    <div class="acciones top"><button class="btn" data-act="newMed">+ Agregar medicamento</button></div>
-    ${ms.length ? ms.map(m => `
-      <div class="card med ${m.suspendido ? 'susp' : ''}">
-        <div class="mh"><h3>💊 ${esc(m.nombre)}</h3>${m.suspendido ? '<span class="tag">Suspendido</span>' : ''}</div>
-        ${m.dosis ? `<p><b>Dosis:</b> ${esc(m.dosis)}</p>` : ''}
-        ${m.horario ? `<p><b>🕒 Horario:</b> ${esc(m.horario)}</p>` : ''}
-        ${m.motivo ? `<p><b>Para:</b> ${esc(m.motivo)}</p>` : ''}
-        ${m.notas ? `<p class="muted">${nl(m.notas)}</p>` : ''}
-        <div class="row-end"><button class="btn sec sm" data-act="editMed" data-k="${esc(m.key)}">Editar</button><button class="btn sec sm danger" data-act="delMed" data-k="${esc(m.key)}">Eliminar</button></div>
-      </div>`).join('')
-    : '<div class="card center muted">Todavía no hay medicamentos. Agrégalos cuando tengas la historia clínica o la fórmula.</div>'}`;
+    ${pageHead('Medicamentos', `${activos} activos${ms.length > activos ? ` · ${ms.length - activos} suspendidos` : ''}`,
+      `<button class="btn primary" data-act="newMed">${ic('plus')}Agregar</button>`)}
+    ${ms.length ? `<div class="meds">${ms.map(m => `
+      <article class="card med ${m.suspendido ? 'susp' : ''}">
+        <div class="med-h">
+          <span class="med-ic">${ic('pill')}</span>
+          <div class="med-t"><h3>${esc(m.nombre)}</h3>${m.dosis ? `<span>${esc(m.dosis)}</span>` : ''}</div>
+          ${m.suspendido ? '<span class="pill">Suspendido</span>' : ''}
+        </div>
+        <div class="med-b">
+          ${m.horario ? `<p>${ic('clock')}${esc(m.horario)}</p>` : `<p class="muted">${ic('clock')}Horario sin definir</p>`}
+          ${m.motivo ? `<p>${ic('activity')}${esc(m.motivo)}</p>` : ''}
+          ${m.notas ? `<p class="muted note">${nl(m.notas)}</p>` : ''}
+        </div>
+        <div class="med-f">
+          <button class="btn sm ghost" data-act="editMed" data-k="${esc(m.key)}">${ic('edit')}Editar</button>
+          <button class="btn sm ghost danger" data-act="delMed" data-k="${esc(m.key)}">${ic('trash')}Eliminar</button>
+        </div>
+      </article>`).join('')}</div>`
+    : `<div class="card empty">${ic('pill')}<p>Todavía no hay medicamentos registrados.</p></div>`}`;
 }
 
 function medForm(m = {}) {
-  const campo = (k, l, ph = '') => `<label>${l}<input name="${k}" value="${esc(m[k])}" placeholder="${ph}"></label>`;
-  openModal(`<h2>${m.key ? 'Editar' : 'Nuevo'} medicamento</h2>
-    <form data-form="med">
+  const campo = (k, l, ph = '') => `<label><span>${l}</span><input name="${k}" value="${esc(m[k])}" placeholder="${ph}"></label>`;
+  openModal(m.key ? 'Editar medicamento' : 'Nuevo medicamento', `<form data-form="med" class="form">
       <input type="hidden" name="key" value="${esc(m.key || '')}">
-      <label>Nombre *<input name="nombre" value="${esc(m.nombre)}" required placeholder="Ej: Losartán"></label>
-      ${campo('dosis', 'Dosis', 'Ej: 50 mg, 1 tableta')}
-      ${campo('horario', 'Horario', 'Ej: 8 am y 8 pm')}
-      ${campo('motivo', '¿Para qué es?', 'Ej: presión alta')}
-      <label>Notas<textarea name="notas" rows="2" placeholder="Ej: con comida">${esc(m.notas)}</textarea></label>
-      <label class="check"><input type="checkbox" name="suspendido" ${m.suspendido ? 'checked' : ''}> Suspendido (ya no lo toma)</label>
-      <div class="row-end"><button type="button" class="btn sec" data-act="closeModal">Cancelar</button><button class="btn">Guardar</button></div>
+      <label class="wide"><span>Nombre</span><input name="nombre" value="${esc(m.nombre)}" required placeholder="Ej. Losartán"></label>
+      ${campo('dosis', 'Dosis', 'Ej. 50 mg, 1 tableta')}
+      ${campo('horario', 'Horario', 'Ej. 8:00 y 20:00')}
+      <label class="wide"><span>Indicación</span><input name="motivo" value="${esc(m.motivo)}" placeholder="Ej. presión arterial"></label>
+      <label class="wide"><span>Notas</span><textarea name="notas" rows="2" placeholder="Ej. tomar con comida">${esc(m.notas)}</textarea></label>
+      <label class="check wide"><input type="checkbox" name="suspendido" ${m.suspendido ? 'checked' : ''}><span>Suspendido (ya no lo toma)</span></label>
+      <div class="form-end wide"><button type="button" class="btn" data-act="closeModal">Cancelar</button><button class="btn primary">Guardar</button></div>
     </form>`);
 }
 
-// ================== Novedades (bitácora) ==================
+// ================== Novedades ==================
 function renderBitacora() {
   const todas = byPrefix('nota:').sort((a, b) => b[0].localeCompare(a[0]));
   const notas = todas.slice(0, state.notasMax);
+  const cmap = Object.fromEntries(cuidadores().map(c => [c.nombre, c]));
   return `
-    <form class="card" data-form="nota">
-      <h2>📝 Novedades</h2>
-      <p class="muted">Cómo pasó el turno, signos vitales, lo que dijo el médico, qué hace falta…</p>
-      <textarea name="texto" rows="4" data-draft placeholder="Ej: Durmió bien. Presión 130/80. Desayunó completo. El médico dice que…">${esc(state.draft)}</textarea>
-      <div class="row-end"><button class="btn">Guardar nota</button></div>
+    ${pageHead('Novedades', 'Registro de cada turno: estado, signos vitales, indicaciones médicas, pendientes.')}
+    <form class="card compose" data-form="nota">
+      <textarea name="texto" rows="3" data-draft placeholder="Escribe una novedad…">${esc(state.draft)}</textarea>
+      <div class="compose-f"><span class="muted sm">${meName() ? `Publicando como <b>${esc(meName())}</b>` : 'Elige tu nombre arriba a la derecha'}</span><button class="btn primary">Guardar</button></div>
     </form>
-    ${notas.length ? notas.map(([k, n]) => `
-      <div class="card nota">
-        <div class="nh"><b>${esc(n.autor || 'Alguien')}</b><span class="muted">${fmtFecha(n.fecha)}</span>
-          <button class="ic del" data-act="delNota" data-k="${esc(k)}" aria-label="Borrar">🗑</button></div>
-        <p>${nl(n.texto)}</p>
-      </div>`).join('') : '<p class="muted center">Todavía no hay novedades.</p>'}
-    ${todas.length > notas.length ? '<button class="btn sec full" data-act="moreNotas">Ver más</button>' : ''}`;
+    ${notas.length ? `<div class="timeline">${notas.map(([k, n]) => {
+      const c = cmap[n.autor] || { nombre: n.autor || '?', color: '#94a3b8' };
+      return `<article class="note-item">
+        ${avatar(c)}
+        <div class="card note">
+          <div class="note-h"><b>${esc(n.autor || 'Sin nombre')}</b><span class="muted sm">${fmtFecha(n.fecha)}</span>
+            <button class="icon-btn sm" data-act="delNota" data-k="${esc(k)}" aria-label="Borrar">${ic('trash')}</button></div>
+          <p>${nl(n.texto)}</p>
+        </div></article>`;
+    }).join('')}</div>` : `<div class="card empty">${ic('notes')}<p>Todavía no hay novedades.</p></div>`}
+    ${todas.length > notas.length ? '<button class="btn full" data-act="moreNotas">Ver anteriores</button>' : ''}`;
 }
 
 // ================== Eventos ==================
@@ -446,27 +499,21 @@ document.addEventListener('click', e => {
     case 'shareFicha': compartir(textoFicha()); break;
     case 'newMed': medForm(); break;
     case 'editMed': medForm({ ...get(ds.k), key: ds.k }); break;
-    case 'delMed': if (confirm('¿Eliminar este medicamento? (Si ya no lo toma, mejor márcalo como suspendido)')) save(ds.k, null); break;
-    case 'delNota': if (confirm('¿Borrar esta nota?')) save(ds.k, null); break;
+    case 'delMed': if (confirm('¿Eliminar este medicamento? Si ya no lo toma, es mejor marcarlo como suspendido.')) save(ds.k, null); break;
+    case 'delNota': if (confirm('¿Borrar esta novedad?')) save(ds.k, null); break;
     case 'moreNotas': state.notasMax += 30; render(); break;
   }
 });
 
-document.addEventListener('input', e => {
-  if (e.target.matches('[data-draft]')) state.draft = e.target.value;
-});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+document.addEventListener('input', e => { if (e.target.matches('[data-draft]')) state.draft = e.target.value; });
 
-document.addEventListener('submit', async e => {
+document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]');
   if (!f) return;
   e.preventDefault();
   const data = Object.fromEntries(new FormData(f));
   switch (f.dataset.form) {
-    case 'pin':
-      ls.set('pin', data.pin.trim());
-      $('#app').innerHTML = '<p class="cargando">Entrando…</p>';
-      start();
-      break;
     case 'cuid': {
       const lista = [...f.querySelectorAll('.crow')].map(r => ({
         id: r.dataset.id,
@@ -481,7 +528,7 @@ document.addEventListener('submit', async e => {
     case 'ficha':
       state.editFicha = false;
       save('paciente', { ...(get('paciente') || {}), ...data });
-      toast('✅ Ficha guardada');
+      toast('Ficha guardada');
       break;
     case 'med': {
       const key = data.key || 'med:' + Date.now();
@@ -495,7 +542,7 @@ document.addEventListener('submit', async e => {
       if (!texto) return;
       state.draft = '';
       save('nota:' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), { fecha: new Date().toISOString(), autor: meName(), texto });
-      toast('✅ Nota guardada');
+      toast('Novedad guardada');
       break;
     }
   }
@@ -509,13 +556,10 @@ async function start() {
   }
   render();
   try { await loadAll(); render(); }
-  catch (e) { handleErr(e, 'Sin conexión. Mostrando los últimos datos guardados.'); if (e.pin) return; }
+  catch (e) { handleErr(e, 'Sin conexión. Se muestran los últimos datos guardados.'); }
   askMe();
-  if (!started) {
-    started = true;
-    setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
-  }
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
 }
 
 start();
