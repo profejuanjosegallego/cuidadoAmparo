@@ -78,6 +78,8 @@ const ls = {
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+// Semana por defecto: la de mañana (el domingo ya muestra la semana siguiente)
+const semanaDefecto = () => mondayOf(addDays(new Date(), 1));
 const fechaCorta = d => `${d.getDate()} ${MESES[d.getMonth()]}`;
 function fmtFecha(iso) {
   const d = new Date(iso);
@@ -90,7 +92,7 @@ function fmtFecha(iso) {
 const state = {
   kv: new Map(),
   tab: ls.get('tab') || 'turnos',
-  weekStart: mondayOf(new Date()),
+  weekStart: semanaDefecto(),
   editFicha: false,
   draft: '',
   notasMax: 30,
@@ -242,7 +244,7 @@ const pageHead = (titulo, sub, acciones = '') =>
 // ================== Turnos ==================
 function renderTurnos() {
   const ws = state.weekStart, we = addDays(ws, 6), hoy = ymd(new Date());
-  const esActual = ymd(ws) === ymd(mondayOf(new Date()));
+  const esActual = ymd(ws) === ymd(semanaDefecto());
   const cs = cuidadores();
   const cmap = Object.fromEntries(cs.map(c => [c.id, c]));
   const counts = {}; let vacios = 0, days = '';
@@ -266,7 +268,7 @@ function renderTurnos() {
   ${pageHead('Turnos de cuidado', `${fechaCorta(ws)} – ${fechaCorta(we)} ${we.getFullYear()}`,
     `<div class="week-nav">
       <button class="icon-btn" data-act="prev" aria-label="Semana anterior">${ic('left')}</button>
-      <button class="btn ghost sm" data-act="today" ${esActual ? 'disabled' : ''}>Esta semana</button>
+      <button class="btn ghost sm" data-act="today" ${esActual ? 'disabled' : ''}>Semana actual</button>
       <button class="icon-btn" data-act="next" aria-label="Semana siguiente">${ic('right')}</button>
     </div>`)}
   <div class="summary card">
@@ -476,7 +478,7 @@ document.addEventListener('click', e => {
     case 'tab': state.tab = ds.tab; ls.set('tab', ds.tab); state.editFicha = false; render(); scrollTo(0, 0); break;
     case 'prev': state.weekStart = addDays(state.weekStart, -7); render(); break;
     case 'next': state.weekStart = addDays(state.weekStart, 7); render(); break;
-    case 'today': state.weekStart = mondayOf(new Date()); render(); break;
+    case 'today': state.weekStart = semanaDefecto(); render(); break;
     case 'turno': pickTurno(ds.f, ds.fr); break;
     case 'pick': closeModal(); save(`turno:${ds.f}:${ds.fr}`, ds.c ? { c: ds.c } : null); break;
     case 'copyweek': copiarSemanaAnterior(); break;
