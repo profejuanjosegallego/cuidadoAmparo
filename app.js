@@ -202,7 +202,7 @@ function compartir(texto) {
 }
 const avatar = c => `<span class="av" style="--c:${c.color}">${esc(iniciales(c.nombre))}</span>`;
 
-const TABS = [['turnos', 'calendar', 'Turnos'], ['ficha', 'clipboard', 'Ficha'], ['meds', 'pill', 'Medicamentos'], ['bitacora', 'notes', 'Novedades']];
+const TABS = [['ficha', 'clipboard', 'Ficha'], ['meds', 'pill', 'Medicamentos'], ['turnos', 'calendar', 'Turnos'], ['bitacora', 'notes', 'Novedades']];
 
 function render() {
   dirty = false;
