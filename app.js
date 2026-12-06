@@ -91,7 +91,7 @@ function fmtFecha(iso) {
 // ================== Estado ==================
 const state = {
   kv: new Map(),
-  tab: ls.get('tab') || 'turnos',
+  tab: 'ficha',
   weekStart: semanaDefecto(),
   editFicha: false,
   draft: '',
