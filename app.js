@@ -256,13 +256,14 @@ function renderTurnos() {
       const t = get(`turno:${f}:${fr.id}`);
       const c = t && cmap[t.c];
       if (c) counts[c.id] = (counts[c.id] || 0) + 1; else vacios++;
-      slots += `<button class="slot ${c ? 'lleno' : 'vacio'}" data-act="turno" data-f="${f}" data-fr="${fr.id}" ${c ? `style="--c:${c.color}"` : ''}>
-        <span class="fr">${ic(fr.icon)}${fr.nombre}</span>
-        <span class="who">${c ? `${avatar(c)}<span>${esc(c.nombre)}</span>` : `${ic('plus')}<span>Asignar</span>`}</span></button>`;
+      slots += `<button class="slot ${c ? 'lleno' : 'vacio'}" data-act="turno" data-f="${f}" data-fr="${fr.id}" ${c ? `style="--c:${c.color}"` : ''} aria-label="${fr.nombre} ${DIAS[i]}">
+        <span class="who">${c ? `${avatar(c)}<span class="nm">${esc(c.nombre)}</span>` : `${ic('plus')}<span class="nm">Asignar</span>`}</span></button>`;
     }
-    days += `<section class="day ${f === hoy ? 'hoy' : ''}">
-      <header><span class="dn">${DIAS[i]}</span><span class="dd">${fechaCorta(d)}</span>${f === hoy ? '<span class="badge">Hoy</span>' : ''}</header>${slots}</section>`;
+    days += `<div class="row ${f === hoy ? 'hoy' : ''}">
+      <div class="day-c"><span class="dn">${DIAS[i]}</span><span class="dd">${fechaCorta(d)}</span>${f === hoy ? '<span class="badge">Hoy</span>' : ''}</div>${slots}</div>`;
   }
+  const thead = `<div class="row head"><div class="day-c">Día</div>${FRANJAS.map(fr =>
+    `<div class="th">${ic(fr.icon)}<span><b>${fr.nombre}</b><small>${fr.horas}</small></span></div>`).join('')}</div>`;
 
   return `
   ${pageHead('Turnos de cuidado', `${fechaCorta(ws)} – ${fechaCorta(we)} ${we.getFullYear()}`,
@@ -275,8 +276,7 @@ function renderTurnos() {
     <div class="sum-list">${cs.map(c => `<span class="sum">${avatar(c)}<span>${esc(c.nombre)}</span><b>${counts[c.id] || 0}</b></span>`).join('')}</div>
     ${vacios ? `<span class="pill warn">${ic('alert')}${vacios} turnos sin asignar</span>` : `<span class="pill ok">${ic('checkCircle')}Semana completa</span>`}
   </div>
-  <div class="week">${days}</div>
-  <p class="legend muted">${FRANJAS.map(f => `<span>${ic(f.icon)}${f.nombre} ${f.horas}</span>`).join('')}</p>
+  <div class="week card">${thead}${days}</div>
   <div class="actions">
     <button class="btn primary" data-act="shareSemana">${ic('share')}Compartir semana</button>
     <button class="btn" data-act="copyweek">${ic('copy')}Copiar semana anterior</button>
