@@ -59,7 +59,7 @@ const state = {
   editFicha: false,
   draft: '',
   notasMax: 30,
-  online: !REMOTE ? true : false,
+  online: REMOTE ? null : true,
 };
 let pending = 0, dirty = false, started = false;
 
@@ -175,7 +175,7 @@ function render() {
 
 function header() {
   const me = meObj();
-  const st = !REMOTE ? ['local', 'Modo prueba: solo en este equipo'] : state.online ? ['ok', 'Sincronizado'] : ['off', 'Sin conexión'];
+  const st = !REMOTE ? ['local', 'Modo prueba: solo en este equipo'] : state.online === null ? ['local', 'Conectando…'] : state.online ? ['ok', 'Sincronizado'] : ['off', 'Sin conexión'];
   return `<header>
     <div><h1>💙 Cuidado de Amparo</h1><small class="st ${st[0]}">● ${st[1]}</small></div>
     <button class="me" data-act="me">${me ? `<i style="background:${me.color}"></i>${esc(me.nombre)}` : '¿Quién eres?'}</button>
