@@ -7,7 +7,7 @@ App sencilla para organizar los turnos de cuidado (mañana, tarde y noche, de lu
 - **Medicinas:** agregar, editar o marcar como suspendida.
 - **Novedades:** cada cuidador anota cómo le fue en el turno.
 
-Los datos se guardan en Supabase (proyecto `cuidado-amparo`, organización `familia-amparo`) y se protegen con un **PIN familiar**. Cada celular pide el PIN una sola vez.
+Los datos se guardan en Supabase (proyecto `cuidado-amparo`, organización `familia-amparo`) . **No hay PIN:** cualquiera con el enlace puede ver y editar. Compártelo solo con la familia.
 
 ## Publicar en GitHub Pages
 
@@ -16,17 +16,7 @@ Los datos se guardan en Supabase (proyecto `cuidado-amparo`, organización `fami
    No subas `datos-iniciales.sql`: tiene datos personales y ya está cargado en Supabase.
 3. Ve a **Settings → Pages → Branch: main / (root) → Save**.
 4. En 1 o 2 minutos queda en `https://TU-USUARIO.github.io/cuidado-amparo/`.
-5. Envía el enlace y el PIN por WhatsApp a la familia. En el celular: menú del navegador → **Agregar a pantalla de inicio**.
-
-## Cambiar el PIN
-
-En Supabase → SQL Editor, ejecuta:
-
-```sql
-update public.app_secret set pin = 'NUEVO-PIN' where id = 1;
-```
-
-Cada celular volverá a pedir el PIN.
+5. Envía el enlace por WhatsApp a la familia. En el celular: menú del navegador → **Agregar a pantalla de inicio**.
 
 ## Cambiar los horarios de los turnos
 

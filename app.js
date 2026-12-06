@@ -91,7 +91,7 @@ const db = {
       }
       return out;
     }
-    return rpc('kv_list', { p_pin: ls.get('pin'), p_prefix: '' });
+    return rpc('kv_list', { p_prefix: '' });
   },
   async set(key, value) {
     if (!REMOTE) {
@@ -99,7 +99,7 @@ const db = {
       else localStorage.setItem('kv:' + key, JSON.stringify(value));
       return;
     }
-    return rpc('kv_set', { p_pin: ls.get('pin'), p_key: key, p_value: value, p_by: meName() || null });
+    return rpc('kv_set', { p_key: key, p_value: value, p_by: meName() || null });
   },
 };
 
@@ -120,7 +120,7 @@ async function save(key, value, { silent } = {}) {
 }
 
 async function refresh() {
-  if (pending || (REMOTE && !ls.get('pin'))) return;
+  if (pending) return;
   try {
     await loadAll();
     if (pending) return;
@@ -169,7 +169,6 @@ function compartir(texto) {
 
 function render() {
   dirty = false;
-  if (REMOTE && !ls.get('pin')) return renderLogin();
   const vistas = { turnos: renderTurnos, ficha: renderFicha, meds: renderMeds, bitacora: renderBitacora };
   $('#app').innerHTML = header() + `<main>${(vistas[state.tab] || renderTurnos)()}</main>` + nav();
 }
@@ -507,7 +506,6 @@ async function start() {
   if (REMOTE) {
     const c = ls.get('cache');
     if (c) try { state.kv = new Map(JSON.parse(c).map(r => [r.key, r.value])); } catch (_) {}
-    if (!ls.get('pin')) return renderLogin();
   }
   render();
   try { await loadAll(); render(); }
