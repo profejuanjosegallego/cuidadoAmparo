@@ -402,7 +402,7 @@ function textoFicha() {
 
 // ================== Medicamentos ==================
 const meds = () => byPrefix('med:').map(([k, v]) => ({ ...v, key: k }))
-  .sort((a, b) => (!!a.suspendido - !!b.suspendido) || String(a.nombre).localeCompare(String(b.nombre)));
+  .sort((a, b) => (!!a.suspendido - !!b.suspendido) || ((+a.orden || 99) - (+b.orden || 99)) || String(a.nombre).localeCompare(String(b.nombre)));
 
 function renderMeds() {
   const ms = meds();
@@ -413,7 +413,7 @@ function renderMeds() {
     ${ms.length ? `<div class="meds">${ms.map(m => `
       <article class="card med ${m.suspendido ? 'susp' : ''}">
         <div class="med-h">
-          <span class="med-ic">${ic('pill')}</span>
+          <span class="med-ic ${m.orden ? 'num' : ''}" title="${m.orden ? 'Orden de toma' : ''}">${m.orden ? esc(m.orden) : ic('pill')}</span>
           <div class="med-t"><h3>${esc(m.nombre)}</h3>${m.dosis ? `<span>${esc(m.dosis)}</span>` : ''}</div>
           ${m.suspendido ? '<span class="pill">Suspendido</span>' : ''}
         </div>
@@ -436,7 +436,8 @@ function medForm(m = {}) {
       <input type="hidden" name="key" value="${esc(m.key || '')}">
       <label class="wide"><span>Nombre</span><input name="nombre" value="${esc(m.nombre)}" required placeholder="Ej. Losartán"></label>
       ${campo('dosis', 'Dosis', 'Ej. 50 mg, 1 tableta')}
-      ${campo('horario', 'Horario', 'Ej. 8:00 y 20:00')}
+      ${campo('horario', 'Horario', 'Ej. 7:00 am en ayunas')}
+      <label><span>Orden de toma</span><input name="orden" type="number" min="1" value="${esc(m.orden)}" placeholder="Ej. 1"></label>
       <label class="wide"><span>Indicación</span><input name="motivo" value="${esc(m.motivo)}" placeholder="Ej. presión arterial"></label>
       <label class="wide"><span>Notas</span><textarea name="notas" rows="2" placeholder="Ej. tomar con comida">${esc(m.notas)}</textarea></label>
       <label class="check wide"><input type="checkbox" name="suspendido" ${m.suspendido ? 'checked' : ''}><span>Suspendido (ya no lo toma)</span></label>
@@ -534,7 +535,7 @@ document.addEventListener('submit', e => {
       break;
     case 'med': {
       const key = data.key || 'med:' + Date.now();
-      const m = { nombre: data.nombre.trim(), dosis: data.dosis, horario: data.horario, motivo: data.motivo, notas: data.notas, suspendido: data.suspendido === 'on' };
+      const m = { nombre: data.nombre.trim(), dosis: data.dosis, horario: data.horario, orden: data.orden ? +data.orden : '', motivo: data.motivo, notas: data.notas, suspendido: data.suspendido === 'on' };
       closeModal();
       save(key, m);
       break;

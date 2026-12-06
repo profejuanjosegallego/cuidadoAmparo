@@ -307,3 +307,4 @@ input:focus, textarea:focus { outline: none; border-color: var(--primary); box-s
 }
 @media (min-width: 900px) { #toast { bottom: 1.5rem; } }
 #toast[hidden] { display: none; }
+.med-ic.num { background: var(--primary); color: #fff; font-weight: 700; font-size: .95rem; }
